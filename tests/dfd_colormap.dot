@@ -64,14 +64,12 @@ digraph tm {
             ]
 
             datastore_SQLDatabase_0291419f72 [
-                shape = none;
-                fixedsize = shape;
-                image = "INSTALL_PATH/pytm/images/datastore_gold.png";
-                imagescale = true;
-                color = gold; fillcolor="#ffd80022"; style=filled;
+                shape = cylinder;
+                color = orange; fillcolor="#ffd80022"; style=filled;
                 fontcolor = black;
                 xlabel = "SQL Database";
                 label = "";
+                style = "filled";
             ]
 
         }
@@ -98,43 +96,43 @@ digraph tm {
     }
 
     actor_User_d2006ce1bb -> server_Gateway_f8af758679 [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "User enters\ncomments (*)";
     ]
 
     server_Gateway_f8af758679 -> server_WebServer_2c440ebe53 [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "Request";
     ]
 
     server_WebServer_2c440ebe53 -> datastore_SQLDatabase_0291419f72 [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "Insert query with\ncomments";
     ]
 
     datastore_SQLDatabase_0291419f72 -> server_WebServer_2c440ebe53 [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "Retrieve comments";
     ]
 
     server_WebServer_2c440ebe53 -> server_Gateway_f8af758679 [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "Response";
     ]
 
     server_Gateway_f8af758679 -> actor_User_d2006ce1bb [
-        color = gold; fillcolor="#ffd80022"; style=filled;
-        fontcolor = gold; fillcolor="#ffd80022"; style=filled;
+        color = orange; fillcolor="#ffd80022"; style=filled;
+        fontcolor = orange; fillcolor="#ffd80022"; style=filled;
         dir = forward;
         label = "Show comments (*)";
     ]
