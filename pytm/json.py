@@ -74,7 +74,10 @@ def _decode_boundaries(flat):
     for b in boundaries.values():
         if b.name not in refs:
             continue
-        b.inBoundary = boundaries[refs[b.name]]
+        ref = refs[b.name]
+        if ref not in boundaries:
+            raise ValueError(f"boundary {b.name} references invalid boundary {ref}")
+        b.inBoundary = boundaries[ref]
 
     return boundaries
 

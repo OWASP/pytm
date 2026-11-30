@@ -23,6 +23,12 @@ below).
   exported by `pytm` but was missing from the classes `--describe` knows, so
   it exited with "No such class to describe".
 
+- **Loading JSON with an unknown parent boundary raises a clear error.**
+  `pytm.load()` and `pytm.loads()` checked the boundary an element points to,
+  but a boundary whose `inBoundary` named a boundary that is not in the file
+  failed with a bare `KeyError`. It now raises `ValueError`, the same way an
+  unknown element boundary, data or dataflow reference does.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING
