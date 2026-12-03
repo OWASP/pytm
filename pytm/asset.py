@@ -1,12 +1,12 @@
 """Asset models - base Asset class and specific asset implementations."""
 
-from typing import List, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from pydantic import Field, field_validator
 
+from .base import DataSet
 from .element import Element
 from .meteocontrol import colormap_color
-from .base import DataSet
 
 if TYPE_CHECKING:
     from .dataflow import Dataflow
@@ -37,10 +37,10 @@ class Asset(Element):
         default_factory=DataSet,
         description="pytm.Data object(s) in incoming data flows",
     )
-    inputs: List["Dataflow"] = Field(
+    inputs: list["Dataflow"] = Field(
         default_factory=list, description="incoming Dataflows"
     )
-    outputs: List["Dataflow"] = Field(
+    outputs: list["Dataflow"] = Field(
         default_factory=list, description="outgoing Dataflows"
     )
     onAWS: bool = Field(default=False, description="Is this asset on AWS?")
@@ -180,7 +180,7 @@ class Lambda(Asset):
 
         return self._dfd_template().format(
             uniq_name=self._uniq_name(),
-            label=self._label(),
+            label=self._html_label(),
             color=color,
             shape=self._shape(),
         )

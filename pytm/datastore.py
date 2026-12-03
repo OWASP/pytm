@@ -1,6 +1,7 @@
 """Datastore model - represents data storage elements in the threat model."""
 
 from typing import TYPE_CHECKING
+
 from pydantic import Field
 
 from .asset import Asset

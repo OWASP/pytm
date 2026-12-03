@@ -1,12 +1,13 @@
 """Dataflow model - represents data flows between elements."""
 
 from typing import Optional
+
 from pydantic import Field, field_validator, model_validator
 
-from .element import Element
-from .meteocontrol import colormap_color
-from .enums import Classification, TLSVersion
 from .base import DataSet
+from .element import Element
+from .enums import Classification, TLSVersion
+from .meteocontrol import colormap_color
 
 
 class Dataflow(Element):

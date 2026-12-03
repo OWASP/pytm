@@ -1,19 +1,26 @@
 import argparse
-import html
 import copy
+import html
 import logging
 import re
 import sys
-
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import singledispatch
 from typing import ClassVar
 
 from pydantic import ValidationError
 from pydantic_core import PydanticUndefined
 
-from collections import defaultdict
-from collections.abc import Iterable, Mapping
-from functools import singledispatch
+from .actor import Actor
+from .asset import LLM, Agent, Asset, ExternalEntity, Lambda, Server
+from .base import Assumption, Controls
+from .boundary import Boundary
+from .data import Data
+from .dataflow import Dataflow
+from .datastore import Datastore
+from .element import Element
 
 # Import all the new Pydantic models
 from .enums import (
@@ -21,20 +28,12 @@ from .enums import (
     Classification,
     DatastoreType,
     Lifetime,
-    TLSVersion,
     OrderedEnum,
+    TLSVersion,
 )
-from .base import Assumption, Controls
-from .element import Element
-from .data import Data
-from .threat import Threat
 from .finding import Finding
-from .asset import Agent, Asset, Lambda, LLM, Server, ExternalEntity
-from .datastore import Datastore
-from .actor import Actor
 from .process import Process
-from .dataflow import Dataflow
-from .boundary import Boundary
+from .threat import Threat
 from .tm import TM, UIError
 
 logger = logging.getLogger(__name__)
@@ -139,9 +138,11 @@ _CLASS_REGISTRY = {
     "Agent": Agent,
     "Actor": Actor,
     "Asset": Asset,
+    "Assumption": Assumption,
     "Element": Element,
     "Boundary": Boundary,
     "Classification": Classification,
+    "Controls": Controls,
     "Data": Data,
     "Dataflow": Dataflow,
     "Datastore": Datastore,
@@ -183,7 +184,7 @@ def _describe_classes(class_names):
                 print("  (no attributes)")
             else:
                 longest = len(max(field_names, key=len)) + 2
-                lpadding = f'\n{" ":<{longest+2}}'
+                lpadding = f"\n{' ':<{longest + 2}}"
                 for field_name in field_names:
                     field_info = model_fields[field_name]
                     docs: list[str] = []
@@ -221,7 +222,7 @@ def _describe_classes(class_names):
                 print("  (no attributes)")
             else:
                 longest = len(max(attrs, key=len)) + 2
-                lpadding = f'\n{" ":<{longest+2}}'
+                lpadding = f"\n{' ':<{longest + 2}}"
                 for attr in sorted(attrs):
                     value = getattr(klass, attr)
                     docs = []
@@ -324,13 +325,13 @@ class _FlowDefaultsBuilder:
         self._index_flow_relationships(flow)
         self._sync_levels(flow)
         self._merge_overrides(flow)
+        self._enrich_data_attributes(flow)
 
         if getattr(flow, "isResponse", False):
             self._apply_response_defaults(flow)
             return
 
         self._apply_forward_defaults(flow)
-        self._enrich_data_attributes(flow)
         self.inputs[flow.sink].append(flow)
         self.outputs[flow.source].append(flow)
 
@@ -505,6 +506,7 @@ def _get_elements_and_boundaries(flows):
 
         source_boundary = getattr(flow.source, "inBoundary", None)
         if source_boundary is not None:
+            elements.add(source_boundary)
             boundaries.add(source_boundary)
             for parent in getattr(source_boundary, "parents", lambda: [])():
                 elements.add(parent)
@@ -512,6 +514,7 @@ def _get_elements_and_boundaries(flows):
 
         sink_boundary = getattr(flow.sink, "inBoundary", None)
         if sink_boundary is not None:
+            elements.add(sink_boundary)
             boundaries.add(sink_boundary)
             for parent in getattr(sink_boundary, "parents", lambda: [])():
                 elements.add(parent)
