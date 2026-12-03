@@ -5,17 +5,15 @@
 from __future__ import annotations
 
 import string
-from collections.abc import Iterable
-from functools import lru_cache
-from typing import Any, Callable
+from collections.abc import Callable, Iterable
+from functools import cache
+from typing import Any
 
 
 class SuperFormatter(string.Formatter):
     """Lightweight formatter with helpers for reports and templates."""
 
-    def format_field(
-        self, value: Any, format_spec: str
-    ) -> Any:  # noqa: D401 - same semantics as base
+    def format_field(self, value: Any, format_spec: str) -> Any:  # noqa: D401 - same semantics as base
         if not format_spec:
             return super().format_field(value, format_spec)
 
@@ -41,7 +39,7 @@ class SuperFormatter(string.Formatter):
             iterable = []
         return "".join(self.format(template, item=item) for item in iterable)
 
-    def _format_call(self, value: Any, format_spec: str) -> Any:
+    def _format_call(self, value: Any, format_spec: str) -> str:
         """Evaluate callable values or report utility helpers."""
         _, _, remainder = format_spec.partition(":")
 
@@ -54,7 +52,9 @@ class SuperFormatter(string.Formatter):
 
         if isinstance(result, list) and template:
             return "".join(self.format(template, item=item) for item in result)
-        return result
+        # Without a template, render the result like a plain field would.
+        # Returning a list or other non-string here breaks the final join.
+        return super().format_field(result, "")
 
     def _format_conditional(self, value: Any, format_spec: str) -> str:
         """Render content conditionally based on truthiness of *value*."""
@@ -70,7 +70,7 @@ class SuperFormatter(string.Formatter):
         return method(obj)
 
     @staticmethod
-    @lru_cache(maxsize=None)
+    @cache
     def _resolve_report_method(method_name: str) -> Callable[[Any], Any]:
         from pytm.report_util import ReportUtils
 

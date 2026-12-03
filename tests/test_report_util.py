@@ -1,7 +1,8 @@
 import pytest
 
-from pytm import Boundary, Finding, Server, TM
+from pytm import TM, Boundary, Finding, Server
 from pytm.report_util import ReportUtils
+from pytm.template_engine import SuperFormatter
 
 
 @pytest.fixture(autouse=True)
@@ -89,6 +90,7 @@ def test_get_element_type_rejects_non_element():
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_finding(element):
     """Return a Finding attached to *element* using fixed test values."""
     return Finding(
@@ -109,6 +111,7 @@ def _make_finding(element):
 # getInScopeFindings — non-element input
 # ---------------------------------------------------------------------------
 
+
 def test_get_in_scope_findings_rejects_non_element():
     assert ReportUtils.getInScopeFindings(object()) == []
 
@@ -116,6 +119,7 @@ def test_get_in_scope_findings_rejects_non_element():
 # ---------------------------------------------------------------------------
 # getInScopeFindings — out-of-scope element
 # ---------------------------------------------------------------------------
+
 
 def test_get_in_scope_findings_returns_empty_for_out_of_scope_element():
     server = Server("OutOfScope")
@@ -130,6 +134,7 @@ def test_get_in_scope_findings_returns_empty_for_out_of_scope_element():
 # ---------------------------------------------------------------------------
 # getInScopeFindings — in-scope element
 # ---------------------------------------------------------------------------
+
 
 def test_get_in_scope_findings_returns_findings_for_in_scope_element():
     """An in-scope element with findings should have those findings returned."""
@@ -177,6 +182,7 @@ def test_get_in_scope_findings_returns_empty_when_no_findings():
 # getInScopeFindings — no cross-element leakage (regression for issue #310)
 # ---------------------------------------------------------------------------
 
+
 def test_get_in_scope_findings_does_not_leak_findings_across_elements():
     """Findings on one element must not appear on a different element."""
     server_a = Server("ServerA")
@@ -202,3 +208,37 @@ def test_get_in_scope_findings_out_of_scope_element_is_independent_of_previous_i
     result = ReportUtils.getInScopeFindings(out_of_scope)
 
     assert result == []
+
+
+def test_report_call_without_template_renders_list_result(tmp_path):
+    tm = TM("call tm", description="desc")
+    grandparent = Boundary("Grandparent")
+    parent = Boundary("Parent", inBoundary=grandparent)
+    Boundary("Child", inBoundary=parent)
+    template = tmp_path / "template.md"
+    template.write_text(
+        "{boundaries:repeat:{{item.name}}={{item:call:getNamesOfParents}}\n}",
+        encoding="utf-8",
+    )
+
+    report = tm.report(str(template))
+
+    assert "Child=['Parent', 'Grandparent']" in report
+    assert "Parent=['Grandparent']" in report
+    assert "Grandparent=[]" in report
+
+
+def test_call_without_template_renders_like_a_plain_field():
+    formatter = SuperFormatter()
+
+    assert formatter.format("{x:call:}", x=lambda: ["a", "b"]) == formatter.format(
+        "{x}", x=["a", "b"]
+    )
+    assert formatter.format("{x:call:}", x=lambda: 3) == "3"
+    assert formatter.format("{x:call:}", x=lambda: "text") == "text"
+
+
+def test_call_with_template_still_repeats_over_list_result():
+    formatter = SuperFormatter()
+
+    assert formatter.format("{x:call:<{{item}}>}", x=lambda: ["a", "b"]) == "<a><b>"
