@@ -11,6 +11,16 @@ below).
 
 ### Fixed
 
+- **Unset endpoint defaults no longer pollute `model_fields_set` or block later
+  encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
+  default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
+  set them onto flows, controls, and stored `Data`. That marked unset fields as
+  explicitly set (affecting `model_dump(exclude_unset=True)`) and caused an
+  unset intermediate hop to lock `Data.isDestEncryptedAtRest` /
+  `isSourceEncryptedAtRest` to `False` before reaching a datastore with
+  `controls.isEncryptedAtRest = True`. Only fields explicitly set on an
+  endpoint are now propagated.
+
 - **Data on response flows now gets its encryption-at-rest flags from the
   model.** `TM.check()` fills in `Data.isSourceEncryptedAtRest` and
   `Data.isDestEncryptedAtRest` from the source's and sink's

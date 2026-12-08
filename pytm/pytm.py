@@ -8,7 +8,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import singledispatch
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from pydantic import ValidationError
 from pydantic_core import PydanticUndefined
@@ -377,7 +377,27 @@ class _FlowDefaultsBuilder:
             self.processors[datum].add(flow.sink)
 
     @staticmethod
-    def _sync_levels(flow: Dataflow) -> None:
+    def _is_set(obj: Any, attr: str) -> bool:
+        if not hasattr(obj, attr):
+            return False
+        fields_set = getattr(obj, "model_fields_set", None)
+        return fields_set is None or attr in fields_set
+
+    @classmethod
+    def _copy_default(
+        cls,
+        source: Any,
+        source_attr: str,
+        target: Any,
+        target_attr: str | None = None,
+    ) -> None:
+        if cls._is_set(source, source_attr):
+            target._safeset(target_attr or source_attr, getattr(source, source_attr))
+
+    @classmethod
+    def _sync_levels(cls, flow: Dataflow) -> None:
+        if not (cls._is_set(flow.source, "levels") or cls._is_set(flow.sink, "levels")):
+            return
         try:
             level_intersection = flow.source.levels & flow.sink.levels
         except TypeError:
@@ -396,58 +416,46 @@ class _FlowDefaultsBuilder:
                 if sid not in existing_ids:
                     combined.append(finding)
                     existing_ids.add(sid)
-            flow.overrides = combined
+            if combined:
+                flow.overrides = combined
         except self.assignment_errors:
             pass
 
     def _apply_response_defaults(self, flow: Dataflow) -> None:
-        flow._safeset(
-            "protocol", getattr(flow.source, "protocol", getattr(flow, "protocol", ""))
-        )
-        flow._safeset(
-            "srcPort", getattr(flow.source, "port", getattr(flow, "srcPort", -1))
-        )
+        self._copy_default(flow.source, "protocol", flow)
+        self._copy_default(flow.source, "port", flow, "srcPort")
         if hasattr(flow.source, "controls"):
-            flow.controls._safeset(
-                "isEncrypted", getattr(flow.source.controls, "isEncrypted", False)
-            )
+            self._copy_default(flow.source.controls, "isEncrypted", flow.controls)
 
     def _apply_forward_defaults(self, flow: Dataflow) -> None:
-        flow._safeset(
-            "protocol", getattr(flow.sink, "protocol", getattr(flow, "protocol", ""))
-        )
-        flow._safeset(
-            "dstPort", getattr(flow.sink, "port", getattr(flow, "dstPort", -1))
-        )
+        self._copy_default(flow.sink, "protocol", flow)
+        self._copy_default(flow.sink, "port", flow, "dstPort")
         if hasattr(flow.sink, "controls"):
-            flow.controls._safeset(
-                "isEncrypted", getattr(flow.sink.controls, "isEncrypted", False)
-            )
+            self._copy_default(flow.sink.controls, "isEncrypted", flow.controls)
         if hasattr(flow.source, "controls"):
-            flow.controls._safeset(
-                "authenticatesDestination",
-                getattr(flow.source.controls, "authenticatesDestination", False),
+            self._copy_default(
+                flow.source.controls, "authenticatesDestination", flow.controls
             )
-            flow.controls._safeset(
-                "checksDestinationRevocation",
-                getattr(flow.source.controls, "checksDestinationRevocation", False),
+            self._copy_default(
+                flow.source.controls, "checksDestinationRevocation", flow.controls
             )
 
     def _enrich_data_attributes(self, flow: Dataflow) -> None:
         for datum in list(getattr(flow, "data", [])):
             if getattr(datum, "isStored", False):
-                if hasattr(flow.sink, "controls") and hasattr(
-                    flow.sink.controls, "isEncryptedAtRest"
-                ):
-                    datum._safeset(
-                        "isDestEncryptedAtRest", flow.sink.controls.isEncryptedAtRest
+                if hasattr(flow.sink, "controls"):
+                    self._copy_default(
+                        flow.sink.controls,
+                        "isEncryptedAtRest",
+                        datum,
+                        "isDestEncryptedAtRest",
                     )
-                if hasattr(flow.source, "controls") and hasattr(
-                    flow.source.controls, "isEncryptedAtRest"
-                ):
-                    datum._safeset(
+                if hasattr(flow.source, "controls"):
+                    self._copy_default(
+                        flow.source.controls,
+                        "isEncryptedAtRest",
+                        datum,
                         "isSourceEncryptedAtRest",
-                        flow.source.controls.isEncryptedAtRest,
                     )
 
             if getattr(
