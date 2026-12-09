@@ -12,6 +12,7 @@ from pytm import (
     Classification,
     Data,
     Dataflow,
+    Datastore,
     Server,
     Threat,
     TLSVersion,
@@ -79,6 +80,17 @@ class TestForwardFlows:
         assert flow.controls.isEncrypted is True
         assert flow.controls.authenticatesDestination is True
 
+    def test_unset_endpoint_defaults_do_not_mark_flow_fields_set(self):
+        TM("forward tm")
+        client = Actor("Client")
+        app = Server("App")
+        flow = Dataflow(client, app, "login", protocol="HTTPS")
+
+        _process()
+
+        assert flow.model_fields_set == {"source", "sink", "name", "protocol"}
+        assert flow.controls.model_fields_set == set()
+
 
 class TestResponseFlows:
     def test_explicit_values_are_kept(self):
@@ -106,6 +118,19 @@ class TestResponseFlows:
 
         assert (response.protocol, response.srcPort) == ("LDAP", 389)
         assert response.controls.isEncrypted is True
+
+    def test_unset_source_defaults_do_not_mark_response_fields_set(self):
+        TM("response tm")
+        client = Actor("Client")
+        app = Server("App")
+        request = Dataflow(client, app, "login")
+        response = Dataflow(app, client, "assertion", responseTo=request)
+
+        _process()
+
+        assert "protocol" not in response.model_fields_set
+        assert "srcPort" not in response.model_fields_set
+        assert response.controls.model_fields_set == set()
 
 
 class TestData:
@@ -156,6 +181,50 @@ class TestData:
 
         # Filled in once, like the write-once attributes before pydantic.
         assert token.isDestEncryptedAtRest is True
+
+    def test_unset_intermediate_hop_does_not_block_encrypted_datastore(self):
+        TM("data tm")
+        client = Actor("Client")
+        gateway = Server("Gateway")
+        db = Datastore("DB")
+        db.controls.isEncryptedAtRest = True
+        record = Data("Record", isStored=True)
+        Dataflow(client, gateway, "submit", data=record)
+        Dataflow(gateway, db, "store", data=record)
+
+        _process()
+
+        assert record.isDestEncryptedAtRest is True
+        assert "isSourceEncryptedAtRest" not in record.model_fields_set
+
+    def test_unset_intermediate_hop_does_not_block_encrypted_source(self):
+        TM("data tm")
+        db = Datastore("DB")
+        db.controls.isEncryptedAtRest = True
+        service = Server("Service")
+        client = Actor("Client")
+        record = Data("Record", isStored=True)
+        Dataflow(service, client, "deliver", data=record)
+        Dataflow(db, service, "fetch", data=record)
+
+        _process()
+
+        assert record.isSourceEncryptedAtRest is True
+
+    def test_explicit_false_at_rest_on_first_flow_is_still_kept(self):
+        TM("data tm")
+        plain = Server("Plain")
+        plain.controls.isEncryptedAtRest = False
+        encrypted = Server("Encrypted")
+        encrypted.controls.isEncryptedAtRest = True
+        token = Data("Token", isStored=True)
+        Dataflow(Actor("Client"), plain, "first", data=token)
+        Dataflow(plain, encrypted, "second", data=token)
+
+        _process()
+
+        assert token.isDestEncryptedAtRest is False
+        assert "isDestEncryptedAtRest" in token.model_fields_set
 
 
 class TestLevels:
