@@ -16,6 +16,8 @@ __all__ = [
     "Lambda",
     "LLM",
     "Lifetime",
+    "dump",
+    "dumps",
     "load",
     "loads",
     "Process",
@@ -40,7 +42,7 @@ from .element import Element
 # Import from new Pydantic models
 from .enums import Action, Classification, DatastoreType, Lifetime, TLSVersion
 from .finding import Finding
-from .json import load, loads
+from .json import dump, dumps, load, loads
 from .process import Process
 from .pytm import var
 from .threat import Threat

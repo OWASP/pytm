@@ -81,8 +81,8 @@ All available arguments:
 ```text
 usage: tm.py [-h] [--debug] [--dfd] [--report REPORT] [--exclude EXCLUDE]
              [--seq] [--list] [--colormap] [--describe DESCRIBE]
-             [--list-elements] [--json JSON] [--levels LEVELS [LEVELS ...]]
-             [--stale_days STALE_DAYS]
+             [--list-elements] [--json JSON] [--exclude-unset]
+             [--levels LEVELS [LEVELS ...]] [--stale_days STALE_DAYS]
 
 options:
   -h, --help            show this help message and exit
@@ -97,6 +97,7 @@ options:
   --describe DESCRIBE   describe the properties available for a given element
   --list-elements       list all elements which can be part of a threat model
   --json JSON           output a JSON file
+  --exclude-unset       omit unset default attributes from --json output
   --levels LEVELS [LEVELS ...]
                         Select levels to be drawn in the threat model (int
                         separated by comma).

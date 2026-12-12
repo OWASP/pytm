@@ -15,7 +15,7 @@ from pydantic_core import PydanticUndefined
 
 from .actor import Actor
 from .asset import LLM, Agent, Asset, ExternalEntity, Lambda, Server
-from .base import Assumption, Controls
+from .base import Assumption, Controls, DataSet
 from .boundary import Boundary
 from .data import Data
 from .dataflow import Dataflow
@@ -553,11 +553,58 @@ def ts_element(obj):
     return serialize(obj, nested=False)
 
 
-def serialize(obj, nested=False):
+def make_serializer(*, exclude_unset: bool = False):
+    """Return a JSON ``default`` callback, optionally omitting unset defaults."""
+    if not exclude_unset:
+        return to_serializable
+
+    def _serialize_sparse(val):
+        if isinstance(val, TM):
+            return serialize(val, nested=True, exclude_unset=True)
+        if isinstance(val, (Controls, Data, Threat, Element, Finding)):
+            return serialize(val, nested=False, exclude_unset=True)
+        return str(val)
+
+    return _serialize_sparse
+
+
+_TM_COLLECTION_ATTRS = frozenset(
+    {
+        "_actors",
+        "_assets",
+        "_elements",
+        "_flows",
+        "_data",
+        "_boundaries",
+        "findings",
+        "excluded_findings",
+        "_threatsExcluded",
+    }
+)
+
+
+def _should_keep_unset_attr(obj: Any, attr_name: str, value: Any) -> bool:
+    """Return whether *attr_name* should be emitted when ``exclude_unset=True``."""
+    if isinstance(obj, TM) and attr_name in _TM_COLLECTION_ATTRS:
+        return True
+    if attr_name in getattr(obj, "model_fields_set", ()):
+        return True
+    if isinstance(value, Controls):
+        # Evaluated below via Controls.model_dump(exclude_unset=True).
+        return True
+    if attr_name == "levels" and isinstance(value, (set, frozenset)):
+        return value != {0}
+    if isinstance(value, (list, set, frozenset, DataSet)):
+        return bool(value)
+    return False
+
+
+def serialize(obj, nested=False, exclude_unset=False):
     """Used if *obj* is an instance of TM, Element, Threat or Finding."""
 
     result = {}
     klass = obj.__class__
+    omit_unset = exclude_unset and isinstance(obj, (TM, Element, Controls, Data))
 
     if isinstance(obj, (Actor, Asset)):
         result["__class__"] = klass.__name__
@@ -629,6 +676,9 @@ def serialize(obj, nested=False):
         except AttributeError:
             continue
 
+        if omit_unset and not _should_keep_unset_attr(obj, attr_name, value):
+            continue
+
         key = attr_name.lstrip("_")
 
         if isinstance(obj, TM) and attr_name == "_elements":
@@ -641,7 +691,12 @@ def serialize(obj, nested=False):
         if isinstance(value, (Element, Data)):
             value = value.name
         elif hasattr(value, "model_dump") and not isinstance(value, TM):
-            value = value.model_dump()
+            if omit_unset and isinstance(value, Controls):
+                value = value.model_dump(exclude_unset=True)
+                if not value:
+                    continue
+            else:
+                value = value.model_dump()
         elif isinstance(obj, Threat) and attr_name == "target":
             coerced_targets = []
             for target in value:
@@ -778,6 +833,12 @@ def get_args():
         help="list all elements which can be part of a threat model",
     )
     parser.add_argument("--json", help="output a JSON file")
+    parser.add_argument(
+        "--exclude-unset",
+        dest="exclude_unset",
+        action="store_true",
+        help="omit unset default attributes from --json output",
+    )
     parser.add_argument(
         "--levels",
         type=int,

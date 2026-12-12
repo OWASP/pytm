@@ -442,9 +442,15 @@ a brief description of the system being modeled."""
             self.resolve()
 
         if getattr(result, "json", None):
+            from . import json as pytm_json
+
             try:
                 with open(result.json, "w", encoding="utf8") as f:
-                    json.dump(self, f, default=pytm_module.to_serializable)
+                    pytm_json.dump(
+                        self,
+                        f,
+                        exclude_unset=getattr(result, "exclude_unset", False),
+                    )
             except (FileExistsError, PermissionError, IsADirectoryError) as exc:
                 raise UIError(
                     exc, f"while trying to write to the result file ({result.json})"

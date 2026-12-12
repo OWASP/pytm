@@ -91,16 +91,21 @@ class Dataflow(Element):
         elif name == "response" and value is not None:
             self._link_response_from(value)
 
+    @staticmethod
+    def _set_linked_field(target: "Dataflow", attr: str, value) -> None:
+        object.__setattr__(target, attr, value)
+        target.__pydantic_fields_set__.add(attr)
+
     def _link_response_to(self, target: "Dataflow") -> None:
         """Link this dataflow as a response to the target dataflow."""
         object.__setattr__(self, "_updating_relationships", True)
         try:
             # Mark this as a response
             if not self.isResponse:
-                object.__setattr__(self, "isResponse", True)
+                self._set_linked_field(self, "isResponse", True)
             # Set reverse link on target
             if target.response is None:
-                object.__setattr__(target, "response", self)
+                self._set_linked_field(target, "response", self)
         finally:
             object.__setattr__(self, "_updating_relationships", False)
 
@@ -110,10 +115,10 @@ class Dataflow(Element):
         try:
             # Mark source as a response
             if not source.isResponse:
-                object.__setattr__(source, "isResponse", True)
+                self._set_linked_field(source, "isResponse", True)
             # Set reverse link on source
             if source.responseTo is None:
-                object.__setattr__(source, "responseTo", self)
+                self._set_linked_field(source, "responseTo", self)
         finally:
             object.__setattr__(self, "_updating_relationships", False)
 
@@ -123,16 +128,16 @@ class Dataflow(Element):
         # Set up bidirectional response relationship if responseTo is set
         if self.responseTo is not None:
             if not self.isResponse:
-                object.__setattr__(self, "isResponse", True)
+                self._set_linked_field(self, "isResponse", True)
             if self.responseTo.response is None:
-                object.__setattr__(self.responseTo, "response", self)
+                self._set_linked_field(self.responseTo, "response", self)
 
         # Handle reverse relationship
         if self.response is not None:
             if not self.response.isResponse:
-                object.__setattr__(self.response, "isResponse", True)
+                self._set_linked_field(self.response, "isResponse", True)
             if self.response.responseTo is None:
-                object.__setattr__(self.response, "responseTo", self)
+                self._set_linked_field(self.response, "responseTo", self)
 
         return self
 

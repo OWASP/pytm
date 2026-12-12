@@ -9,6 +9,15 @@ below).
 
 ## [Unreleased]
 
+### Added
+
+- **Opt-in `--exclude-unset` JSON output and `pytm.dumps()` / `pytm.dump()` helpers.**
+  Passing `--exclude-unset` with `--json` (or `exclude_unset=True` to `dumps()` /
+  `dump()`) omits unset default attributes from modeled objects (`TM`, elements,
+  `Controls`, and `Data`), preserving the distinction between explicit `False`
+  and unspecified defaults across JSON round-trips. See `docs/tristate-json.md`
+  for details and planned next steps.
+
 ### Fixed
 
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later

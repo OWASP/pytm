@@ -24,6 +24,30 @@ _ELEMENT_CLASSES = {
 }
 
 
+def dumps(tm, *, exclude_unset: bool = False, **kwargs) -> str:
+    """Serialize a TM object to a JSON string.
+
+    When *exclude_unset* is ``True``, modeled attributes left at their defaults
+    are omitted so consumers can distinguish explicitly set values (including
+    explicit ``False``) from unspecified ones.
+    """
+    from .pytm import make_serializer
+
+    kwargs.setdefault("default", make_serializer(exclude_unset=exclude_unset))
+    return json.dumps(tm, **kwargs)
+
+
+def dump(tm, fp, *, exclude_unset: bool = False, **kwargs) -> None:
+    """Serialize a TM object to an open file-like object as JSON.
+
+    See :func:`dumps` for the meaning of *exclude_unset*.
+    """
+    from .pytm import make_serializer
+
+    kwargs.setdefault("default", make_serializer(exclude_unset=exclude_unset))
+    json.dump(tm, fp, **kwargs)
+
+
 def loads(s):
     """Load a TM object from a JSON string *s*."""
     result = json.loads(s)

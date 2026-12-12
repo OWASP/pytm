@@ -34,4 +34,5 @@ In that model, a condition such as
 Validation of allowed values and checking length bounds are represented by
 different controls. Only set a flag to `True` when the corresponding control
 applies to the element being modeled; the built-in control flags default to
-`False`.
+`False`. To distinguish explicitly set properties from unspecified defaults in
+JSON output, see [Explicit vs. Unspecified Properties](tristate-json.md).
