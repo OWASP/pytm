@@ -13,6 +13,7 @@ from pytm import (
     Data,
     Dataflow,
     Datastore,
+    Finding,
     Server,
     Threat,
     TLSVersion,
@@ -288,3 +289,47 @@ def test_encrypted_flow_does_not_get_transport_findings():
     tm.resolve()
 
     assert [f.threat_id for f in tm.findings] == []
+
+
+class TestOverrides:
+    def test_flow_overrides_are_kept_when_the_sink_has_overrides(self):
+        TM("overrides tm")
+        app = Server("App", overrides=[Finding(threat_id="INP02", cvss="9.9")])
+        flow = Dataflow(
+            Actor("Client"),
+            app,
+            "login",
+            overrides=[Finding(threat_id="DE01", response="mitigated")],
+        )
+
+        _process()
+
+        assert [(f.threat_id, f.response) for f in flow.overrides] == [
+            ("DE01", "mitigated")
+        ]
+
+    def test_unset_flow_overrides_come_from_the_sink_and_source(self):
+        TM("overrides tm")
+        client = Actor("Client", overrides=[Finding(threat_id="AC01")])
+        app = Server("App", overrides=[Finding(threat_id="INP02")])
+        flow = Dataflow(client, app, "login")
+
+        _process()
+
+        assert [f.threat_id for f in flow.overrides] == ["INP02", "AC01"]
+
+    def test_flow_override_reaches_its_finding(self):
+        tm = TM("overrides tm")
+        app = Server("App", overrides=[Finding(threat_id="T02", cvss="9.9")])
+        flow = Dataflow(
+            Actor("Client"),
+            app,
+            "login",
+            overrides=[Finding(threat_id="T01", response="mitigated")],
+        )
+        TM._threats[:] = [Threat(SID="T01", target="Dataflow", severity="High")]
+
+        tm.check()
+        tm.resolve()
+
+        assert [f.response for f in flow.findings] == ["mitigated"]

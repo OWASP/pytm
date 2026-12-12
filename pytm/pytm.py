@@ -417,7 +417,7 @@ class _FlowDefaultsBuilder:
                     combined.append(finding)
                     existing_ids.add(sid)
             if combined:
-                flow.overrides = combined
+                flow._safeset("overrides", combined)
         except self.assignment_errors:
             pass
 

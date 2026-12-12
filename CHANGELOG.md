@@ -11,6 +11,11 @@ below).
 
 ### Fixed
 
+- **A flow's own `overrides` are no longer replaced by those of its endpoints.**
+  When the sink or source of a `Dataflow` had overrides, `TM.check()` assigned
+  them over the ones set on the flow, so the flow's `response` or `cvss` was
+  lost. Endpoint overrides now apply only to flows that set none.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
