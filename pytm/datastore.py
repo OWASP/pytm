@@ -35,21 +35,21 @@ class Datastore(Asset):
         type (DatastoreType): The type of Datastore
     """
 
-    onRDS: bool = Field(default=False, description="Is this datastore on RDS?")
-    storesLogData: bool = Field(
-        default=False, description="Does this datastore store log data?"
+    onRDS: bool | None = Field(default=None, description="Is this datastore on RDS?")
+    storesLogData: bool | None = Field(
+        default=None, description="Does this datastore store log data?"
     )
-    storesPII: bool = Field(
-        default=False,
+    storesPII: bool | None = Field(
+        default=None,
         description="Personally Identifiable Information is any information relating to an identifiable person",
     )
-    storesSensitiveData: bool = Field(
-        default=False, description="Does this datastore store sensitive data?"
+    storesSensitiveData: bool | None = Field(
+        default=None, description="Does this datastore store sensitive data?"
     )
-    isSQL: bool = Field(default=True, description="Is this a SQL datastore?")
-    isShared: bool = Field(default=False, description="Is this datastore shared?")
-    hasWriteAccess: bool = Field(
-        default=False, description="Does this datastore have write access?"
+    isSQL: bool | None = Field(default=None, description="Is this a SQL datastore?")
+    isShared: bool | None = Field(default=None, description="Is this datastore shared?")
+    hasWriteAccess: bool | None = Field(
+        default=None, description="Does this datastore have write access?"
     )
     type: DatastoreType = Field(
         default=DatastoreType.UNKNOWN, description="The type of Datastore"

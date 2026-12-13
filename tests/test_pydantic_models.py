@@ -424,7 +424,7 @@ class TestControlsValidSet:
     def test_safeset_ignores_invalid_type(self):
         c = Controls()
         c._safeset("isEncrypted", object())
-        assert c.isEncrypted is False  # unchanged from default
+        assert c.isEncrypted is None  # unchanged from default
 
 
 # ---------------------------------------------------------------------------

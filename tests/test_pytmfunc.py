@@ -1923,18 +1923,18 @@ class TestLLM:
         TM.reset()
         TM("test tm")
         llm = LLM("Test LLM")
-        assert llm.isThirdParty is True
-        assert llm.isSelfHosted is False
-        assert llm.processesPersonalData is False
-        assert llm.retainsUserData is False
-        assert llm.hasAgentCapabilities is False
-        assert llm.hasAccessToSensitiveSystems is False
-        assert llm.executesCode is False
-        assert llm.hasContentFiltering is False
-        assert llm.hasSystemPrompt is True
-        assert llm.processesUntrustedInput is True
-        assert llm.hasRAG is False
-        assert llm.hasFineTuning is False
+        assert llm.isThirdParty is None
+        assert llm.isSelfHosted is None
+        assert llm.processesPersonalData is None
+        assert llm.retainsUserData is None
+        assert llm.hasAgentCapabilities is None
+        assert llm.hasAccessToSensitiveSystems is None
+        assert llm.executesCode is None
+        assert llm.hasContentFiltering is None
+        assert llm.hasSystemPrompt is None
+        assert llm.processesUntrustedInput is None
+        assert llm.hasRAG is None
+        assert llm.hasFineTuning is None
 
     def test_shape(self):
         TM.reset()
@@ -1955,8 +1955,8 @@ class TestAgent:
         TM.reset()
         TM("test tm")
         agent = Agent("Test Agent")
-        assert agent.usesExternalTools is False
-        assert agent.validatesToolLaunchConfig is False
+        assert agent.usesExternalTools is None
+        assert agent.validatesToolLaunchConfig is None
 
     def test_shape(self):
         TM.reset()

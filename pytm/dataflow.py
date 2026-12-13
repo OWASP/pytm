@@ -36,13 +36,13 @@ class Dataflow(Element):
     order: int = Field(
         default=-1, description="Number of this data flow in the threat model"
     )
-    implementsCommunicationProtocol: bool = Field(
-        default=False, description="Does this flow implement a communication protocol"
+    implementsCommunicationProtocol: bool | None = Field(
+        default=None, description="Does this flow implement a communication protocol"
     )
     note: str = Field(default="", description="Note about this data flow")
-    usesVPN: bool = Field(default=False, description="Does this flow use VPN")
-    usesSessionTokens: bool = Field(
-        default=False, description="Does this flow use session tokens"
+    usesVPN: bool | None = Field(default=None, description="Does this flow use VPN")
+    usesSessionTokens: bool | None = Field(
+        default=None, description="Does this flow use session tokens"
     )
 
     @field_validator("data", mode="before")

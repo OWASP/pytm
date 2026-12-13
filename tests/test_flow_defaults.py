@@ -259,7 +259,7 @@ def test_set_default_fills_only_unset_valid_values():
     set_default(flow.controls, "isEncrypted", object())  # invalid: ignored
 
     assert (flow.protocol, flow.dstPort, flow.srcPort) == ("HTTPS", 8080, 22)
-    assert flow.controls.isEncrypted is False
+    assert flow.controls.isEncrypted is None
 
 
 def test_encrypted_flow_does_not_get_transport_findings():
@@ -270,7 +270,7 @@ def test_encrypted_flow_does_not_get_transport_findings():
     TM._threats[:] = [Threat(**library[sid]) for sid in ("DE01", "CR08")]
     client = Actor("Client")
     client.controls.authenticatesDestination = False  # explicit on the flow below
-    idp = Server("IdP")  # isEncrypted False, protocol "" by default
+    idp = Server("IdP")  # isEncrypted None, protocol "" by default
     flow = Dataflow(
         client,
         idp,

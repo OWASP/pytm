@@ -380,6 +380,8 @@ class _FlowDefaultsBuilder:
     def _is_set(obj: Any, attr: str) -> bool:
         if not hasattr(obj, attr):
             return False
+        if getattr(obj, attr) is None:
+            return False
         fields_set = getattr(obj, "model_fields_set", None)
         return fields_set is None or attr in fields_set
 

@@ -18,12 +18,13 @@ def set_default(model: BaseModel, attr: str, value: Any) -> None:
     """Set *attr* of *model* to the default *value*, unless it is already set.
 
     Used to fill in what a model left out (a dataflow's protocol from its
-    sink, for example) without replacing what it set: an attribute given
-    to the constructor or assigned since counts as set (pydantic's
+    sink, for example) without replacing what it set: a non-``None`` attribute
+    given to the constructor or assigned since counts as set (pydantic's
     ``model_fields_set``), and so does one this function filled in, so the
-    first default wins. Values the attribute doesn't accept are ignored.
+    first default wins. ``None`` represents an unspecified value and does not
+    block a concrete default. Values the attribute doesn't accept are ignored.
     """
-    if attr in model.model_fields_set:
+    if attr in model.model_fields_set and getattr(model, attr, None) is not None:
         return
     try:
         setattr(model, attr, value)
@@ -108,86 +109,86 @@ class Controls(BaseModel):
 
     model_config = ConfigDict(extra="allow", validate_assignment=True)
 
-    authenticatesDestination: bool = Field(
-        default=False,
+    authenticatesDestination: bool | None = Field(
+        default=None,
         description="Verifies the identity of the destination, for example by verifying the authenticity of a digital certificate.",
     )
-    authenticatesSource: bool = Field(
-        default=False,
+    authenticatesSource: bool | None = Field(
+        default=None,
         description="Verifies the identity of the source of an interaction. For a Dataflow, this describes authentication of the flow's source; it does not imply authorization.",
     )
     authenticationScheme: str = Field(default="")
-    authorizesSource: bool = Field(
-        default=False,
+    authorizesSource: bool | None = Field(
+        default=None,
         description="Checks whether the source is allowed to perform the interaction, independently of verifying its identity.",
     )
-    checksDestinationRevocation: bool = Field(
-        default=False,
+    checksDestinationRevocation: bool | None = Field(
+        default=None,
         description="Correctly checks the revocation status of credentials used to authenticate the destination",
     )
-    checksInputBounds: bool = Field(
-        default=False,
+    checksInputBounds: bool | None = Field(
+        default=None,
         description="Enforces size or range limits on input, such as input length bounds. This is more specific than general input validation.",
     )
-    definesConnectionTimeout: bool = Field(default=False)
-    disablesDTD: bool = Field(default=False)
-    disablesiFrames: bool = Field(default=False)
-    encodesHeaders: bool = Field(default=False)
-    encodesOutput: bool = Field(default=False)
-    encryptsCookies: bool = Field(default=False)
-    encryptsSessionData: bool = Field(default=False)
-    handlesCrashes: bool = Field(default=False)
-    handlesInterruptions: bool = Field(default=False)
-    handlesResourceConsumption: bool = Field(default=False)
-    hasAccessControl: bool = Field(default=False)
-    implementsAuthenticationScheme: bool = Field(default=False)
-    implementsCSRFToken: bool = Field(default=False)
-    implementsNonce: bool = Field(
-        default=False,
+    definesConnectionTimeout: bool | None = Field(default=None)
+    disablesDTD: bool | None = Field(default=None)
+    disablesiFrames: bool | None = Field(default=None)
+    encodesHeaders: bool | None = Field(default=None)
+    encodesOutput: bool | None = Field(default=None)
+    encryptsCookies: bool | None = Field(default=None)
+    encryptsSessionData: bool | None = Field(default=None)
+    handlesCrashes: bool | None = Field(default=None)
+    handlesInterruptions: bool | None = Field(default=None)
+    handlesResourceConsumption: bool | None = Field(default=None)
+    hasAccessControl: bool | None = Field(default=None)
+    implementsAuthenticationScheme: bool | None = Field(default=None)
+    implementsCSRFToken: bool | None = Field(default=None)
+    implementsNonce: bool | None = Field(
+        default=None,
         description="Nonce is an arbitrary number that can be used just once in a cryptographic communication.",
     )
-    implementsPOLP: bool = Field(
-        default=False,
+    implementsPOLP: bool | None = Field(
+        default=None,
         description="The principle of least privilege (PoLP) requires that every module must be able to access only the information and resources that are necessary for its legitimate purpose.",
     )
-    implementsServerSideValidation: bool = Field(default=False)
-    implementsStrictHTTPValidation: bool = Field(default=False)
-    invokesScriptFilters: bool = Field(default=False)
-    isEncrypted: bool = Field(
-        default=False, description="Requires incoming data flow to be encrypted"
+    implementsServerSideValidation: bool | None = Field(default=None)
+    implementsStrictHTTPValidation: bool | None = Field(default=None)
+    invokesScriptFilters: bool | None = Field(default=None)
+    isEncrypted: bool | None = Field(
+        default=None, description="Requires incoming data flow to be encrypted"
     )
-    isEncryptedAtRest: bool = Field(
-        default=False, description="Stored data is encrypted at rest"
+    isEncryptedAtRest: bool | None = Field(
+        default=None, description="Stored data is encrypted at rest"
     )
-    isHardened: bool = Field(default=False)
-    isResilient: bool = Field(default=False)
-    providesConfidentiality: bool = Field(default=False)
-    providesIntegrity: bool = Field(default=False)
-    sanitizesInput: bool = Field(
-        default=False,
+    isHardened: bool | None = Field(default=None)
+    isResilient: bool | None = Field(default=None)
+    providesConfidentiality: bool | None = Field(default=None)
+    providesIntegrity: bool | None = Field(default=None)
+    sanitizesInput: bool | None = Field(
+        default=None,
         description="Cleans or rejects unsafe content in input. This is separate from validating input against an expected format or allowed values.",
     )
-    tracksExecutionFlow: bool = Field(default=False)
-    usesCodeSigning: bool = Field(default=False)
+    tracksExecutionFlow: bool | None = Field(default=None)
+    usesCodeSigning: bool | None = Field(default=None)
     usesEncryptionAlgorithm: str = Field(default="")
-    usesMFA: bool = Field(
-        default=False,
+    usesMFA: bool | None = Field(
+        default=None,
         description="Multi-factor authentication is an authentication method in which a computer user is granted access only after successfully presenting two or more pieces of evidence.",
     )
-    usesParameterizedInput: bool = Field(default=False)
-    usesSecureFunctions: bool = Field(default=False)
-    usesStrongSessionIdentifiers: bool = Field(
-        default=False,
+    usesParameterizedInput: bool | None = Field(default=None)
+    usesSecureFunctions: bool | None = Field(default=None)
+    usesStrongSessionIdentifiers: bool | None = Field(
+        default=None,
         description="Uses session identifiers that are hard to predict or guess.",
     )
-    usesVPN: bool = Field(default=False)
-    validatesContentType: bool = Field(default=False)
-    validatesHeaders: bool = Field(default=False)
-    validatesInput: bool = Field(
-        default=False,
+    usesVPN: bool | None = Field(default=None)
+    validatesContentType: bool | None = Field(default=None)
+    validatesHeaders: bool | None = Field(default=None)
+    validatesInput: bool | None = Field(
+        default=None,
         description="Checks input against its expected format or allowed values. Input bounds checks and sanitization are represented by separate controls.",
     )
-    verifySessionIdentifiers: bool = Field(default=False)
+    verifySessionIdentifiers: bool | None = Field(default=None)
 
     def _attr_values(self) -> dict:
         """Return a dictionary of all attribute values."""
