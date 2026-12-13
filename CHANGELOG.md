@@ -9,6 +9,23 @@ below).
 
 ## [Unreleased]
 
+### BREAKING
+
+- **Modeled boolean attributes are now tri-state (`bool | None = None`).**
+  All 41 security control booleans on `Controls` and modeled domain booleans on
+  `Actor`, `Asset`, `Lambda`, `Server`, `ExternalEntity`, `Agent`, `LLM`,
+  `Process`, `Datastore` (including `isSQL`), `Data`, and `Dataflow` now
+  default to `None` (unspecified) instead of `False` or `True`. Structural and
+  tool booleans (`Element.inScope`, `Element.is_drawn`, `Dataflow.isResponse`,
+  and `TM` options) remain plain `bool`, matching CycloneDX 2.0 TM-BOM
+  conventions (`inScope` defaulting to `true`, structural flow flags defaulting
+  to `false`, and optional security/control flags omitted when unknown).
+  Built-in threat conditions now use `is not True` for missing-control checks
+  so unspecified (`None`) and explicitly absent (`False`) controls still fail
+  closed identically; custom threat files testing `is False` or `== False` on
+  modeled booleans must be updated to `is not True` to match unspecified
+  fields.
+
 ### Fixed
 
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later

@@ -39,27 +39,27 @@ class Data(BaseModel):
         default=Classification.UNKNOWN,
         description="Level of classification for this piece of data",
     )
-    isPII: bool = Field(
-        default=False,
+    isPII: bool | None = Field(
+        default=None,
         description="Does the data contain personally identifiable information. Should always be encrypted both in transmission and at rest.",
     )
-    isCredentials: bool = Field(
-        default=False,
+    isCredentials: bool | None = Field(
+        default=None,
         description="Does the data contain authentication information, like passwords or cryptographic keys, with or without expiration date. Should always be encrypted in transmission. If stored, they should be hashed using a cryptographic hash function.",
     )
     credentialsLife: Lifetime = Field(
         default=Lifetime.NONE,
         description="Credentials lifetime, describing if and how credentials can be revoked",
     )
-    isStored: bool = Field(
-        default=False,
+    isStored: bool | None = Field(
+        default=None,
         description="Is the data going to be stored by the target or only processed. If only derivative data is stored (a hash) it can be set to False.",
     )
-    isDestEncryptedAtRest: bool = Field(
-        default=False, description="Is data encrypted at rest at dest?"
+    isDestEncryptedAtRest: bool | None = Field(
+        default=None, description="Is data encrypted at rest at dest?"
     )
-    isSourceEncryptedAtRest: bool = Field(
-        default=False, description="Is data encrypted at rest at source?"
+    isSourceEncryptedAtRest: bool | None = Field(
+        default=None, description="Is data encrypted at rest at source?"
     )
     carriedBy: list["Dataflow"] = Field(
         default_factory=list, description="Dataflows that carries this piece of data"

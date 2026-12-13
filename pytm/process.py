@@ -34,19 +34,19 @@ class Process(Asset):
     codeType: str = Field(
         default="Unmanaged", description="Type of code running in this process"
     )
-    implementsCommunicationProtocol: bool = Field(
-        default=False,
+    implementsCommunicationProtocol: bool | None = Field(
+        default=None,
         description="Does this process implement a communication protocol?",
     )
-    tracksExecutionFlow: bool = Field(
-        default=False, description="Does this process track execution flow?"
+    tracksExecutionFlow: bool | None = Field(
+        default=None, description="Does this process track execution flow?"
     )
-    implementsAPI: bool = Field(
-        default=False, description="Does this process implement an API?"
+    implementsAPI: bool | None = Field(
+        default=None, description="Does this process implement an API?"
     )
     environment: str = Field(default="", description="Environment for this process")
-    allowsClientSideScripting: bool = Field(
-        default=False, description="Does this process allow client-side scripting?"
+    allowsClientSideScripting: bool | None = Field(
+        default=None, description="Does this process allow client-side scripting?"
     )
 
     def __init__(self, name: str = None, **data):

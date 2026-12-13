@@ -45,7 +45,7 @@ class TestAttributes:
         user = Actor("User", isAdmin=True)
         assert user.isAdmin is True
         user = Actor("User")
-        assert user.isAdmin is False
+        assert user.isAdmin is None
         user.isAdmin = True
         assert user.isAdmin is True
 
@@ -152,14 +152,14 @@ class TestAttributes:
         assert result.srcPort == db.port
         assert result.dstPort == -1
         assert result.controls.isEncrypted == db.controls.isEncrypted
-        assert result.controls.authenticatesDestination is False
+        assert result.controls.authenticatesDestination is None
         assert result.protocol == db.protocol
         assert db.data.issubset(result.data)
         assert db.assumptions == []
         assert resp_get.srcPort == server.port
         assert resp_get.dstPort == -1
         assert resp_get.controls.isEncrypted == server.controls.isEncrypted
-        assert resp_get.controls.authenticatesDestination is False
+        assert resp_get.controls.authenticatesDestination is None
         assert resp_get.protocol == server.protocol
         assert server.data.issubset(resp_get.data)
         assert resp_get.assumptions == [test_assumption]
@@ -175,7 +175,7 @@ class TestAttributes:
         assert resp_post.srcPort == server.port
         assert resp_post.dstPort == -1
         assert resp_post.controls.isEncrypted == server.controls.isEncrypted
-        assert resp_post.controls.authenticatesDestination is False
+        assert resp_post.controls.authenticatesDestination is None
         assert resp_post.protocol == server.protocol
         assert server.data.issubset(resp_post.data)
         assert resp_post.assumptions == [test_assumption_exclude]

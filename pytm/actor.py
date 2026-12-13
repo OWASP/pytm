@@ -42,8 +42,8 @@ class Actor(Element):
     outputs: list["Dataflow"] = Field(
         default_factory=list, description="Outgoing Dataflows"
     )
-    isAdmin: bool = Field(
-        default=False,
+    isAdmin: bool | None = Field(
+        default=None,
         description="Indicates whether the actor has administrative privileges",
     )
 

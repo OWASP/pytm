@@ -30,8 +30,11 @@ api.sourceFiles = ["src/api.py"]
 ```
 
 In that model, a condition such as
-`target.controls.checksInputBounds is False` still matches the server.
+`target.controls.checksInputBounds is not True` still matches the server.
 Validation of allowed values and checking length bounds are represented by
-different controls. Only set a flag to `True` when the corresponding control
-applies to the element being modeled; the built-in control flags default to
-`False`.
+different controls. Modeled control and capability flags are tri-state
+(`bool | None`) and default to `None` (unspecified): set a flag to `True` when
+a control or capability is confirmed present, `False` when it is confirmed
+absent, or leave it unset (`None`) when unknown. Built-in control conditions
+fail closed (`is not True`), so both `None` and `False` raise a finding.
+Structural flags (`inScope`, `isResponse`) remain plain booleans.

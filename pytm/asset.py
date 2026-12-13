@@ -42,12 +42,12 @@ class Asset(Element):
     outputs: list["Dataflow"] = Field(
         default_factory=list, description="outgoing Dataflows"
     )
-    onAWS: bool = Field(default=False, description="Is this asset on AWS?")
-    handlesResources: bool = Field(
-        default=False, description="Does this asset handle resources?"
+    onAWS: bool | None = Field(default=None, description="Is this asset on AWS?")
+    handlesResources: bool | None = Field(
+        default=None, description="Does this asset handle resources?"
     )
-    usesEnvironmentVariables: bool = Field(
-        default=False, description="Does this asset use environment variables?"
+    usesEnvironmentVariables: bool | None = Field(
+        default=None, description="Does this asset use environment variables?"
     )
     OS: str = Field(default="", description="Operating system")
 
@@ -126,10 +126,10 @@ class Lambda(Asset):
         implementsAPI (bool): Does this lambda implement an API?
     """
 
-    onAWS: bool = Field(default=True, description="Is this lambda on AWS?")
+    onAWS: bool | None = Field(default=None, description="Is this lambda on AWS?")
     environment: str = Field(default="", description="Environment for the lambda")
-    implementsAPI: bool = Field(
-        default=False, description="Does this lambda implement an API?"
+    implementsAPI: bool | None = Field(
+        default=None, description="Does this lambda implement an API?"
     )
 
     def __init__(self, name: str = None, **data):
@@ -211,13 +211,15 @@ class Server(Asset):
         usesXMLParser (bool): Does this server use XML parser?
     """
 
-    usesSessionTokens: bool = Field(
-        default=False, description="Does this server use session tokens?"
+    usesSessionTokens: bool | None = Field(
+        default=None, description="Does this server use session tokens?"
     )
-    usesCache: bool = Field(default=False, description="Does this server use cache?")
-    usesVPN: bool = Field(default=False, description="Does this server use VPN?")
-    usesXMLParser: bool = Field(
-        default=False, description="Does this server use XML parser?"
+    usesCache: bool | None = Field(
+        default=None, description="Does this server use cache?"
+    )
+    usesVPN: bool | None = Field(default=None, description="Does this server use VPN?")
+    usesXMLParser: bool | None = Field(
+        default=None, description="Does this server use XML parser?"
     )
 
     def __init__(self, name: str = None, **data):
@@ -263,8 +265,8 @@ class ExternalEntity(Asset):
         hasPhysicalAccess (bool): Does this external entity have physical access?
     """
 
-    hasPhysicalAccess: bool = Field(
-        default=False, description="Does this external entity have physical access?"
+    hasPhysicalAccess: bool | None = Field(
+        default=None, description="Does this external entity have physical access?"
     )
 
     def __init__(self, name: str = None, **data):
@@ -304,11 +306,11 @@ class Agent(Asset):
         validatesToolLaunchConfig (bool): Does this agent validate tool/server launch configuration before execution?
     """
 
-    usesExternalTools: bool = Field(
-        default=False, description="Does this agent use external tools or servers?"
+    usesExternalTools: bool | None = Field(
+        default=None, description="Does this agent use external tools or servers?"
     )
-    validatesToolLaunchConfig: bool = Field(
-        default=False,
+    validatesToolLaunchConfig: bool | None = Field(
+        default=None,
         description="Does this agent validate tool/server launch configuration before execution?",
     )
 
@@ -364,37 +366,41 @@ class LLM(Asset):
         hasFineTuning (bool): Has this LLM been fine-tuned?
     """
 
-    isThirdParty: bool = Field(
-        default=True, description="Is this LLM a third-party service?"
+    isThirdParty: bool | None = Field(
+        default=None, description="Is this LLM a third-party service?"
     )
-    isSelfHosted: bool = Field(default=False, description="Is this LLM self-hosted?")
-    processesPersonalData: bool = Field(
-        default=False, description="Does this LLM process personal data?"
+    isSelfHosted: bool | None = Field(
+        default=None, description="Is this LLM self-hosted?"
     )
-    retainsUserData: bool = Field(
-        default=False, description="Does this LLM retain user data?"
+    processesPersonalData: bool | None = Field(
+        default=None, description="Does this LLM process personal data?"
     )
-    hasAgentCapabilities: bool = Field(
-        default=False, description="Does this LLM have agent capabilities?"
+    retainsUserData: bool | None = Field(
+        default=None, description="Does this LLM retain user data?"
     )
-    hasAccessToSensitiveSystems: bool = Field(
-        default=False, description="Does this LLM have access to sensitive systems?"
+    hasAgentCapabilities: bool | None = Field(
+        default=None, description="Does this LLM have agent capabilities?"
     )
-    executesCode: bool = Field(default=False, description="Does this LLM execute code?")
-    hasContentFiltering: bool = Field(
-        default=False, description="Does this LLM have content filtering?"
+    hasAccessToSensitiveSystems: bool | None = Field(
+        default=None, description="Does this LLM have access to sensitive systems?"
     )
-    hasSystemPrompt: bool = Field(
-        default=True, description="Does this LLM have a system prompt?"
+    executesCode: bool | None = Field(
+        default=None, description="Does this LLM execute code?"
     )
-    processesUntrustedInput: bool = Field(
-        default=True, description="Does this LLM process untrusted input?"
+    hasContentFiltering: bool | None = Field(
+        default=None, description="Does this LLM have content filtering?"
     )
-    hasRAG: bool = Field(
-        default=False, description="Does this LLM use retrieval-augmented generation?"
+    hasSystemPrompt: bool | None = Field(
+        default=None, description="Does this LLM have a system prompt?"
     )
-    hasFineTuning: bool = Field(
-        default=False, description="Has this LLM been fine-tuned?"
+    processesUntrustedInput: bool | None = Field(
+        default=None, description="Does this LLM process untrusted input?"
+    )
+    hasRAG: bool | None = Field(
+        default=None, description="Does this LLM use retrieval-augmented generation?"
+    )
+    hasFineTuning: bool | None = Field(
+        default=None, description="Has this LLM been fine-tuned?"
     )
 
     def __init__(self, name: str = None, **data):
