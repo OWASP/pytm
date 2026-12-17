@@ -655,10 +655,14 @@ a brief description of the system being modeled."""
             )
 
         def _clone(obj):
+            # A shallow copy: only attributes are replaced on the copy, never
+            # changed in place. (A deep copy also copied everything reachable
+            # from it, e.g. a finding's element and its boundaries and flows,
+            # for every finding and element, on every report.)
             copy_method = getattr(obj, "model_copy", None)
             if callable(copy_method):
-                return copy_method(deep=True)
-            return copy.deepcopy(obj)
+                return copy_method()
+            return copy.copy(obj)
 
         def encode_threat_data(obj):
             """Encode threat data for HTML output."""
