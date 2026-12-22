@@ -330,6 +330,38 @@ class TestTM:
         with pytest.raises(ValueError, match=e):
             tm.check()
 
+    def test_duplicates_with_data(self):
+        TM.reset()
+        tm = TM("my test tm", description="aaa", onDuplicates=Action.IGNORE)
+        user = Actor("User")
+        web = Server("Web Server")
+        password = Data("Password")
+
+        first = Dataflow(user, web, "First login", data=password)
+        same = Dataflow(user, web, "Second login", data=password)
+        other = Dataflow(user, web, "Comment", data=Data("Comment"))
+
+        assert tm.check()
+        assert not first.is_drawn
+        assert same.is_drawn
+        assert not other.is_drawn
+
+    def test_duplicates_with_responses(self):
+        TM.reset()
+        tm = TM("my test tm", description="aaa", onDuplicates=Action.IGNORE)
+        user = Actor("User")
+        web = Server("Web Server")
+
+        login = Dataflow(user, web, "Login")
+        Dataflow(web, user, "Login response", responseTo=login)
+        same = Dataflow(user, web, "Second login")
+        other = Dataflow(user, web, "Upload", protocol="FTP")
+
+        assert tm.check()
+        assert not login.is_drawn
+        assert same.is_drawn
+        assert not other.is_drawn
+
     def test_exclude_threats_ignore(self):
         random.seed(0)
 

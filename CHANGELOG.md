@@ -11,6 +11,12 @@ below).
 
 ### Fixed
 
+- **`onDuplicates` no longer crashes on flows with data or responses.** With
+  `Action.IGNORE` or `Action.RESTRICT`, `TM.check()` raised `TypeError:
+  unhashable type: 'dict'` when two flows between the same elements carried
+  data, and `ValueError: Circular reference detected` when one of them had a
+  response.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
