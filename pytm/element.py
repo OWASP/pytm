@@ -317,8 +317,14 @@ class Element(BaseModel):
         set_default(self, attr, value)
 
     def _attr_values(self) -> dict:
-        """Return a dictionary of all attribute values."""
-        return self.model_dump()
+        """Return a dictionary of all attribute values.
+
+        The values are not converted, as model_dump() does: it cannot dump a
+        DataSet, or flows and responses that reference each other.
+        """
+        values = dict(self)
+        values.pop("is_drawn", None)
+        return values
 
     def checkTLSVersion(self, flows: list["Dataflow"]) -> bool:
         """Check if any flows have insufficient TLS version."""
