@@ -39,6 +39,13 @@ below).
   failed with a bare `KeyError`. It now raises `ValueError`, the same way an
   unknown element boundary, data or dataflow reference does.
 
+- **`--levels` no longer draws a flow to an element that is not in the
+  diagram.** A dataflow gets the levels that its source and sink have in
+  common. When they had none, it stayed on the default level 0, so
+  `--levels 0` drew the flow and Graphviz added an extra box with an internal
+  name such as `datastore_Table_579e9aae81`. Such a flow is now only drawn when
+  the levels of both ends are selected, as in 1.3.1.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING

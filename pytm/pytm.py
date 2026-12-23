@@ -401,9 +401,10 @@ class _FlowDefaultsBuilder:
         try:
             level_intersection = flow.source.levels & flow.sink.levels
         except TypeError:
-            level_intersection = set()
-        if level_intersection:
-            flow._safeset("levels", level_intersection)
+            return
+        # An empty set is kept: a flow between elements that share no level
+        # belongs to none, instead of staying on the default level 0.
+        flow._safeset("levels", level_intersection)
 
     def _merge_overrides(self, flow: Dataflow) -> None:
         try:
