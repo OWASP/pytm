@@ -248,6 +248,23 @@ class TestLevels:
 
         assert flow.levels == {1}
 
+    @pytest.mark.parametrize(
+        ("levels", "drawn"), [({0}, False), ({1}, False), ({0, 1}, True)]
+    )
+    def test_flow_without_common_level_needs_the_levels_of_both_ends(
+        self, levels, drawn
+    ):
+        tm = TM("levels tm", description="d")
+        user = Actor("User")
+        table = Datastore("Table", levels=[1])
+        flow = Dataflow(user, table, "x")
+
+        _process()
+
+        assert flow.levels == set()
+        edge = f"{user._uniq_name()} -> {table._uniq_name()}"
+        assert (edge in tm.dfd(levels=levels)) is drawn
+
 
 def test_set_default_fills_only_unset_valid_values():
     flow = Dataflow(Actor("A"), Server("B"), "x", protocol="HTTPS")
