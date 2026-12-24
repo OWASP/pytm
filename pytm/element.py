@@ -258,9 +258,7 @@ class Element(BaseModel):
                         or self.source.inBoundary is not self.sink.inBoundary
                     ):
                         return True
-                elif (
-                    self.source.inside(boundary) and not self.sink.inside(boundary)
-                ) or (not self.source.inside(boundary) and self.sink.inside(boundary)):
+                elif self.source.inside(boundary) != self.sink.inside(boundary):
                     return True
         return False
 
@@ -277,14 +275,17 @@ class Element(BaseModel):
         return False
 
     def inside(self, *boundaries: Any) -> bool:
-        """Return True if the element resides inside any of the provided boundaries."""
-        for boundary in boundaries:
-            if inspect.isclass(boundary):
-                if isinstance(self.inBoundary, boundary):
-                    return True
-            elif self.inBoundary is boundary:
-                return True
-        return False
+        """Match the immediate trust boundary or any of its ancestors."""
+        containers = [self.inBoundary]
+        if self.inBoundary is not None:
+            containers.extend(self.inBoundary.parents())
+        return any(
+            isinstance(container, boundary)
+            if inspect.isclass(boundary)
+            else container is boundary
+            for boundary in boundaries
+            for container in containers
+        )
 
     def display_name(self) -> str:
         """Get display name for this element."""
