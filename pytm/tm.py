@@ -301,9 +301,13 @@ a brief description of the system being modeled."""
                 )
 
         if getattr(self, "ignoreUnused", False):
-            elements, boundaries = pytm_module._get_elements_and_boundaries(state.flows)
+            elements, _ = pytm_module._get_elements_and_boundaries(state.flows)
             state.elements = elements
-            state.boundaries = boundaries
+            # filter instead of replacing, to keep the order of creation
+            used = {id(e) for e in elements}
+            state.actors = [e for e in state.actors if id(e) in used]
+            state.assets = [e for e in state.assets if id(e) in used]
+            state.boundaries = [e for e in state.boundaries if id(e) in used]
 
         result = True
         for element in state.elements:

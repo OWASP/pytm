@@ -11,6 +11,12 @@ below).
 
 ### Fixed
 
+- **`ignoreUnused` now also applies to the actors and assets of a model.** Unused
+  actors and assets were removed from the diagrams and from `elements`, but still
+  listed under `actors` and `assets` in reports and JSON output. The boundaries
+  were listed in a different order on every run; they now stay in the order in
+  which they were created.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never

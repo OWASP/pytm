@@ -178,6 +178,41 @@ class TestTM:
         # dmz is drawn inside the Company net cluster, one indent level deeper
         assert "\n        subgraph cluster_boundary_dmz_" in output
 
+    def test_ignore_unused_filters_actors_assets_and_boundaries(self, tmp_path):
+        random.seed(0)
+
+        TM.reset()
+        tm = TM("my test tm", description="aaa", ignoreUnused=True)
+        net = Boundary("Company net")
+        zones = [Boundary(f"zone {i}", inBoundary=net) for i in range(8)]
+        unused_zone = Boundary("Unused zone")
+        user = Actor("User")
+        Actor("Unused actor", inBoundary=unused_zone)
+        servers = [Server(f"server {i}", inBoundary=z) for i, z in enumerate(zones)]
+        Server("Unused server", inBoundary=unused_zone)
+        for server in servers:
+            Dataflow(user, server, f"request to {server.name}")
+
+        assert tm.check()
+
+        used_actors = ["User"]
+        used_assets = [s.name for s in servers]
+        # in the order of creation, so that the output is the same in every run
+        used_boundaries = [net.name] + [z.name for z in zones]
+
+        output = json.loads(json.dumps(tm, default=to_serializable))
+        assert [e["name"] for e in output["actors"]] == used_actors
+        assert [e["name"] for e in output["assets"]] == used_assets
+        assert [e["name"] for e in output["boundaries"]] == used_boundaries
+
+        template = tmp_path / "template.md"
+        template.write_text(
+            "{actors:repeat:{{item.name}};}{assets:repeat:{{item.name}};}"
+            "{boundaries:repeat:{{item.name}};}"
+        )
+        names = used_actors + used_assets + used_boundaries
+        assert tm.report(str(template)) == "".join(f"{name};" for name in names)
+
     def test_dfd_escapes_boundary_label_html(self):
         random.seed(0)
 
