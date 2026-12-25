@@ -52,3 +52,16 @@ def test_flow_within_network_only_crosses_the_subnet():
 
     assert flow.crosses(subnet)
     assert not flow.crosses(network)
+
+
+def test_flow_between_sibling_zones_crosses_both_but_not_the_network():
+    network = Boundary("Network")
+    web = Boundary("Web zone", inBoundary=network)
+    data = Boundary("Data zone", inBoundary=network)
+    app = Server("App", inBoundary=Boundary("Web subnet", inBoundary=web))
+    db = Server("DB", inBoundary=Boundary("DB subnet", inBoundary=data))
+    query = Dataflow(app, db, "Query")
+
+    assert query.crosses(web)
+    assert query.crosses(data)
+    assert not query.crosses(network)
