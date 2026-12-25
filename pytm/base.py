@@ -92,6 +92,86 @@ class DataSet(set):
         super().clear()
         self._names.clear()
 
+    def copy(self) -> DataSet:  # type: ignore[override]
+        """Return a shallow copy that keeps the name index."""
+        return DataSet(self)
+
+    def _resync_names(self) -> None:
+        """Rebuild the name index from the current members."""
+        self._names = {
+            name
+            for name in (getattr(element, "name", None) for element in self)
+            if isinstance(name, str)
+        }
+
+    def __or__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__or__(other)
+        return DataSet(result) if result is not NotImplemented else result
+
+    def __and__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__and__(other)
+        return DataSet(result) if result is not NotImplemented else result
+
+    def __sub__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__sub__(other)
+        return DataSet(result) if result is not NotImplemented else result
+
+    def __xor__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__xor__(other)
+        return DataSet(result) if result is not NotImplemented else result
+
+    def union(self, *others: Iterable[Any]) -> DataSet:  # type: ignore[override]
+        return DataSet(super().union(*others))
+
+    def intersection(self, *others: Iterable[Any]) -> DataSet:  # type: ignore[override]
+        return DataSet(super().intersection(*others))
+
+    def difference(self, *others: Iterable[Any]) -> DataSet:  # type: ignore[override]
+        return DataSet(super().difference(*others))
+
+    def symmetric_difference(self, other: Iterable[Any]) -> DataSet:  # type: ignore[override]
+        return DataSet(super().symmetric_difference(other))
+
+    def __ior__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__ior__(other)
+        if result is NotImplemented:
+            return result
+        self._resync_names()
+        return self
+
+    def __iand__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__iand__(other)
+        if result is NotImplemented:
+            return result
+        self._resync_names()
+        return self
+
+    def __isub__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__isub__(other)
+        if result is NotImplemented:
+            return result
+        self._resync_names()
+        return self
+
+    def __ixor__(self, other: Any) -> Any:  # type: ignore[override]
+        result = super().__ixor__(other)
+        if result is NotImplemented:
+            return result
+        self._resync_names()
+        return self
+
+    def intersection_update(self, *others: Iterable[Any]) -> None:  # type: ignore[override]
+        super().intersection_update(*others)
+        self._resync_names()
+
+    def difference_update(self, *others: Iterable[Any]) -> None:  # type: ignore[override]
+        super().difference_update(*others)
+        self._resync_names()
+
+    def symmetric_difference_update(self, other: Iterable[Any]) -> None:  # type: ignore[override]
+        super().symmetric_difference_update(other)
+        self._resync_names()
+
     def _register(self, element: Data) -> None:
         name = getattr(element, "name", None)
         if isinstance(name, str):
