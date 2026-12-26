@@ -41,6 +41,19 @@ output_path = tempfile.gettempdir()
 
 
 class TestTM:
+    def test_json_missing_directory(self, tmp_path, monkeypatch, capsys):
+        TM.reset()
+        tm = TM("JSON export")
+        output = tmp_path / "missing" / "model.json"
+        monkeypatch.setattr("sys.argv", ["model.py", "--json", str(output)])
+
+        with pytest.raises(SystemExit) as exc:
+            tm.process()
+
+        assert exc.value.code == 127
+        error = capsys.readouterr().err
+        assert f"while trying to write to the result file ({output})" in error
+
     def test_seq(self):
         random.seed(0)
         dir_path = os.path.dirname(os.path.realpath(__file__))

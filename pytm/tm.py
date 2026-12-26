@@ -445,7 +445,7 @@ a brief description of the system being modeled."""
             try:
                 with open(result.json, "w", encoding="utf8") as f:
                     json.dump(self, f, default=pytm_module.to_serializable)
-            except (FileExistsError, PermissionError, IsADirectoryError) as exc:
+            except OSError as exc:
                 raise UIError(
                     exc, f"while trying to write to the result file ({result.json})"
                 )
