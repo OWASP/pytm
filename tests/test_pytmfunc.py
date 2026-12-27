@@ -160,6 +160,29 @@ class TestTM:
 
         assert output == expected
 
+    def test_dfd_greys_out_elements_out_of_scope(self):
+        random.seed(0)
+
+        TM.reset()
+        tm = TM("scope tm", description="aaa")
+        user = Actor("User")
+        web = Server("Web Server")
+        partner = ExternalEntity("Partner", inScope=False)
+        cleanup = Lambda("Cleanup", inScope=False)
+        db = Datastore("SQL Database", inScope=False)
+        request = Dataflow(user, web, "Request")
+        lookup = Dataflow(web, partner, "Lookup", inScope=False)
+
+        assert tm.check()
+
+        for e in (user, web, request):
+            assert "color = black;" in e.dfd()
+            assert "grey69" not in e.dfd()
+        for e in (partner, cleanup, db, lookup):
+            assert "    color = grey69;" in e.dfd()
+            # The colormap shows severity, not scope.
+            assert "grey69" not in e.dfd(colormap=True)
+
     def test_dfd_ignore_unused_keeps_nested_boundary(self):
         random.seed(0)
 

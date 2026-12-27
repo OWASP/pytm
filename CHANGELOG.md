@@ -39,6 +39,11 @@ below).
   failed with a bare `KeyError`. It now raises `ValueError`, the same way an
   unknown element boundary, data or dataflow reference does.
 
+- **Elements out of scope are grey again in data flow diagrams.** Assets, actors
+  and dataflows with `inScope = False` were drawn in black, the same as the ones
+  in scope. They are drawn in grey, as they were until 1.3.1. The datastore icon
+  is an image and stays black. `--colormap` still colors by severity.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING

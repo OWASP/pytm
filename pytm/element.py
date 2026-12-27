@@ -226,8 +226,8 @@ class Element(BaseModel):
         )
 
     def _color(self) -> str:
-        """Get the color for this element."""
-        return "black"
+        """Get the color for this element, grey if it is out of scope."""
+        return "black" if self.inScope else "grey69"
 
     def oneOf(self, *elements: Any) -> bool:
         """Return True if the element matches any provided elements or classes."""
