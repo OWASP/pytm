@@ -749,6 +749,14 @@ def encode_threat_data(obj):
     return encoded_threat_data
 
 
+def _parse_levels(value):
+    """Convert a --levels value such as "1" or "0,1" to a list of integers."""
+    try:
+        return [int(level) for level in value.split(",")]
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid level: {value!r}") from None
+
+
 def get_args():
     """Get command line arguments."""
     parser = argparse.ArgumentParser()
@@ -780,9 +788,9 @@ def get_args():
     parser.add_argument("--json", help="output a JSON file")
     parser.add_argument(
         "--levels",
-        type=int,
+        type=_parse_levels,
         nargs="+",
-        help="Select levels to be drawn in the threat model (int separated by comma).",
+        help="Select levels to be drawn in the threat model (int separated by comma or space).",
     )
     parser.add_argument(
         "--stale_days",
@@ -792,7 +800,10 @@ def get_args():
             "bigger than the specified value in days"
         ),
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.levels:
+        args.levels = [level for levels in args.levels for level in levels]
+    return args
 
 
 # Backward compatibility: export var descriptor classes that are no longer used

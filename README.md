@@ -99,7 +99,7 @@ options:
   --json JSON           output a JSON file
   --levels LEVELS [LEVELS ...]
                         Select levels to be drawn in the threat model (int
-                        separated by comma).
+                        separated by comma or space).
   --stale_days STALE_DAYS
                         checks if the delta between the TM script and the code
                         described by it is bigger than the specified value in
