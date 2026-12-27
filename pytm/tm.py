@@ -664,6 +664,7 @@ a brief description of the system being modeled."""
             """Encode threat data for HTML output."""
             encoded_threat_data = []
             attrs = [
+                "target",
                 "description",
                 "details",
                 "severity",

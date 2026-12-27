@@ -439,6 +439,27 @@ class TestTM:
         encoded = pytm.encode_threat_data([custom_threat])
         assert encoded[0].description == "payload \\$stuff"
 
+    def test_report_escapes_finding_target(self, tmp_path):
+        random.seed(0)
+
+        TM.reset()
+        tm = TM("escape tm", description="desc")
+        server = Server("Cache<Session> & API")
+        TM._threats = [Threat(SID="ESC002", target="Server")]
+        tm.resolve()
+
+        template = tmp_path / "template.md"
+        template.write_text(
+            "{findings:repeat:{{item.target}}|{{item:call:getFindingTarget}}}"
+            "{elements:repeat:{{item.findings:repeat:|{{{{item.target}}}}}}}"
+        )
+
+        report = tm.report(str(template))
+
+        assert report == "|".join(["Cache&lt;Session&gt; &amp; API"] * 3)
+        # Only the copies made for the report are escaped, not the model itself.
+        assert server.findings[0].target == "Cache<Session> & API"
+
     def test_overrides(self):
         random.seed(0)
 

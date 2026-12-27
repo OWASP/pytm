@@ -39,6 +39,11 @@ below).
   failed with a bare `KeyError`. It now raises `ValueError`, the same way an
   unknown element boundary, data or dataflow reference does.
 
+- **The target of a finding is escaped in reports again.** `TM.report()` escaped
+  every text field of a finding except `target`, so with the bundled templates
+  a name such as `GET /users/<id>` lost its `<id>` part when the HTML report was
+  opened in a browser. The field was escaped until 1.3.1.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING
