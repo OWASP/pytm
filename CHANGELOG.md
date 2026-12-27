@@ -11,6 +11,10 @@ below).
 
 ### Fixed
 
+- **`--levels 0,1` works as the help text says.** Only `--levels 0 1` was
+  accepted, the comma form failed with `invalid int value: '0,1'`. Both work
+  now.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
