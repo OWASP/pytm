@@ -108,6 +108,15 @@ def plantuml_escape(text: str) -> str:
     return text.replace("\\", "<U+005C>").replace('"', "<U+0022>")
 
 
+def _seq_label(element: Element) -> str:
+    """Get the name of *element* for a participant or message in a sequence diagram.
+
+    Those are single line statements in PlantUML, so line breaks in the name
+    become spaces, the same as in DFD labels.
+    """
+    return plantuml_escape(re.sub(r"\s*[\r\n]\s*", " ", element.display_name().strip()))
+
+
 class TM(BaseModel, metaclass=TMModelMetaclass):
     """Describes the threat model administratively, and holds all details during a run."""
 
@@ -604,33 +613,16 @@ a brief description of the system being modeled."""
         participants = []
         for e in TM._elements:
             if isinstance(e, Actor):
-                participants.append(
-                    'actor {} as "{}"'.format(
-                        e._uniq_name(),
-                        plantuml_escape(getattr(e, "display_name", lambda: e.name)()),
-                    )
-                )
+                participants.append(f'actor {e._uniq_name()} as "{_seq_label(e)}"')
             elif isinstance(e, Datastore):
-                participants.append(
-                    'database {} as "{}"'.format(
-                        e._uniq_name(),
-                        plantuml_escape(getattr(e, "display_name", lambda: e.name)()),
-                    )
-                )
+                participants.append(f'database {e._uniq_name()} as "{_seq_label(e)}"')
             elif not isinstance(e, (Dataflow, Boundary)):
-                participants.append(
-                    'entity {} as "{}"'.format(
-                        e._uniq_name(),
-                        plantuml_escape(getattr(e, "display_name", lambda: e.name)()),
-                    )
-                )
+                participants.append(f'entity {e._uniq_name()} as "{_seq_label(e)}"')
 
         messages = []
         for e in TM._flows:
-            message = "{} -> {}: {}".format(
-                e.source._uniq_name(),
-                e.sink._uniq_name(),
-                plantuml_escape(getattr(e, "display_name", lambda: e.name)()),
+            message = (
+                f"{e.source._uniq_name()} -> {e.sink._uniq_name()}: {_seq_label(e)}"
             )
             note = ""
             if getattr(e, "note", "") != "":

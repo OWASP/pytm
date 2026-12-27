@@ -250,6 +250,32 @@ class TestTM:
 
         assert 'label = "A \\"quoted\\" server\\nwith a long name";' in output
 
+    def test_seq_line_breaks_in_names(self):
+        random.seed(0)
+        TM.reset()
+
+        tm = TM("seq line break tm", description="aaa")
+        user = Actor("End\nuser")
+        web = Server("Web\r\n  server")
+        db = Datastore("""
+            Orders
+            database
+        """)
+        Dataflow(user, web, "Log in\nwith password", note="first\nsecond")
+        Dataflow(web, db, "Query")
+
+        assert tm.check()
+        lines = tm.seq().splitlines()
+
+        assert f'actor {user._uniq_name()} as "End user"' in lines
+        assert f'entity {web._uniq_name()} as "Web server"' in lines
+        assert f'database {db._uniq_name()} as "Orders database"' in lines
+        assert (
+            f"{user._uniq_name()} -> {web._uniq_name()}: Log in with password" in lines
+        )
+        start = lines.index("note left")
+        assert lines[start : start + 4] == ["note left", "first", "second", "end note"]
+
     def test_seq_escapes_quotes_and_backslashes(self):
         random.seed(0)
 
