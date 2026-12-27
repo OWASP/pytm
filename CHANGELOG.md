@@ -11,6 +11,10 @@ below).
 
 ### Fixed
 
+- **`--list-elements` prints one line per element again.** It printed the whole
+  docstring of every class, including the list of attributes, so the names got
+  lost in the output. Use `--describe` to see the attributes of an element.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never

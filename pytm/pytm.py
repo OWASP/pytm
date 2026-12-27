@@ -1,6 +1,7 @@
 import argparse
 import copy
 import html
+import inspect
 import logging
 import re
 import sys
@@ -121,7 +122,7 @@ def _list_elements():
 
         name_width = max(len(entry.__name__) for entry in entries)
         for entry in entries:
-            doc = entry.__doc__ or ""
+            doc = inspect.cleandoc(entry.__doc__ or "").partition("\n")[0]
             print(f"{entry.__name__:<{name_width}} -- {doc}")
 
     print("Elements:")
