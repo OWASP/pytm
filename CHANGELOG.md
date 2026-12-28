@@ -11,6 +11,13 @@ below).
 
 ### Fixed
 
+- **A cyclic boundary hierarchy now fails instead of drawing an empty DFD.**
+  When boundaries were nested in a cycle (`a.inBoundary = b;
+  b.inBoundary = a`), every boundary had a parent, so `TM.dfd()` found no
+  top boundary to draw from and printed an empty graph with exit code 0.
+  `TM.dfd()` now validates the hierarchy first and raises the `ValueError`
+  from `Boundary.parents()`, naming the cycle.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
