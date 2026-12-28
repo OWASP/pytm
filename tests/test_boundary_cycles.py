@@ -1,8 +1,11 @@
 """Regression tests for cyclic trust-boundary parent traversal."""
 
+import subprocess
+import sys
+
 import pytest
 
-from pytm import TM, Boundary, Dataflow, Server
+from pytm import TM, Actor, Boundary, Dataflow, Server
 from pytm.pytm import _get_elements_and_boundaries
 from pytm.report_util import ReportUtils
 
@@ -56,3 +59,40 @@ def test_parents_with_repeated_names_are_not_a_cycle():
     assert parents[0] is inner
     assert parents[1] is outer
     assert outer.parents() == []
+
+
+def test_dfd_rejects_cycle():
+    tm = TM("cyc")
+    first = Boundary("A")
+    second = Boundary("B")
+    first.inBoundary = second
+    second.inBoundary = first
+    Actor("User", inBoundary=first)
+
+    with pytest.raises(ValueError, match="Cyclic trust boundary hierarchy"):
+        tm.dfd()
+
+
+def test_dfd_cli_rejects_cycle(tmp_path):
+    model = tmp_path / "cycle.py"
+    model.write_text(
+        "from pytm import TM, Actor, Boundary\n"
+        "tm = TM('cyc')\n"
+        "first = Boundary('A')\n"
+        "second = Boundary('B')\n"
+        "first.inBoundary = second\n"
+        "second.inBoundary = first\n"
+        "Actor('User', inBoundary=first)\n"
+        "tm.process()\n"
+    )
+
+    result = subprocess.run(
+        [sys.executable, str(model), "--dfd"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode != 0
+    assert "Cyclic trust boundary hierarchy" in result.stderr
+    assert "digraph tm" not in result.stdout

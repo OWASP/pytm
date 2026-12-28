@@ -546,6 +546,11 @@ a brief description of the system being modeled."""
             kwargs["levels"] = set(kwargs["levels"])
 
         edges = []
+        # A cycle leaves no top boundary, so the layout below would skip every
+        # boundary and draw an empty diagram; fail with the cycle instead.
+        for b in TM._boundaries:
+            b.parents()
+
         # Since boundaries can be nested sort them by level and start from top
         parents = set(b.inBoundary for b in TM._boundaries if b.inBoundary)
 
