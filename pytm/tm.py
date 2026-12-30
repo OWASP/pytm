@@ -331,8 +331,9 @@ a brief description of the system being modeled."""
         elements = defaultdict(list)
 
         for e in TM._elements:
+            # Drop findings of an earlier run, they may no longer apply.
+            e.findings = []
             if not getattr(e, "inScope", True):
-                e.findings = []
                 continue
 
             override_ids = set(f.threat_id for f in getattr(e, "overrides", []))

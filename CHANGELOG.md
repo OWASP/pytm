@@ -39,6 +39,11 @@ below).
   failed with a bare `KeyError`. It now raises `ValueError`, the same way an
   unknown element boundary, data or dataflow reference does.
 
+- **Resolving a model again clears findings that no longer apply.** An element
+  whose last finding was mitigated or excluded kept the findings of the
+  previous `TM.resolve()`, so they still showed up in its report section while
+  `tm.findings` was already correct.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING
