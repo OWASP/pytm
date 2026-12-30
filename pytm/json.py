@@ -52,6 +52,9 @@ def _decode(flat):
         raise ValueError("name property missing for threat model")
     if "onDuplicates" in flat:
         flat["onDuplicates"] = Action(flat["onDuplicates"])
+    # Exclusions live in the shared TM state, not in a model field.
+    if "threatsExcluded" in flat:
+        TM._threatsExcluded = flat.pop("threatsExcluded")
     return TM(flat.pop("name"), **flat)
 
 

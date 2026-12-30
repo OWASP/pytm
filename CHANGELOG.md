@@ -39,6 +39,10 @@ below).
   failed with a bare `KeyError`. It now raises `ValueError`, the same way an
   unknown element boundary, data or dataflow reference does.
 
+- **Excluded threats stay excluded after loading JSON.** `--json` writes the
+  `--exclude` list as `threatsExcluded`, but `pytm.load()` and `pytm.loads()`
+  did not apply it, so the excluded threats came back as findings.
+
 ## [1.4.1] - 2026-10-31
 
 ### BREAKING
