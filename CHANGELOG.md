@@ -11,6 +11,10 @@ below).
 
 ### Fixed
 
+- **Line breaks in names no longer break sequence diagrams.** A name with a
+  line break was split over two lines in the `--seq` output, which PlantUML
+  can't parse. They're drawn as spaces now, like in the DFD.
+
 - **Unset endpoint defaults no longer pollute `model_fields_set` or block later
   encryption-at-rest values on shared `Data`.** `TM.check()` previously copied
   default values (`""`, `-1`, `False`, `{0}`, `[]`) from endpoints that never
