@@ -85,3 +85,41 @@ def test_describe_accepts_every_exported_class():
     assert result.returncode == 0, result.stderr
     for name in exported:
         assert f"{name} class attributes:" in result.stdout
+
+
+def test_list_elements_prints_one_line_per_class():
+    result = subprocess.run(
+        [sys.executable, "tm.py", "--list-elements"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    elements, attributes = result.stdout.split("\nAttributes:\n")
+    lines = elements.splitlines()[1:] + attributes.splitlines()
+    assert all(" -- " in line for line in lines), result.stdout
+    names = [line.split(" -- ")[0].strip() for line in lines]
+    assert {"Actor", "Server", "Datastore", "Data", "Lifetime"} <= set(names)
+    assert len(names) == len(set(names))
+
+
+def test_list_elements_handles_custom_docstrings(capsys):
+    class NoDoc(pytm.Server):
+        pass
+
+    class LateSummary(pytm.Server):
+        """
+        Summary on the second line.
+
+        More details.
+        """
+
+    NoDoc.__doc__ = None
+    pytm.pytm._list_elements()
+
+    lines = capsys.readouterr().out.splitlines()
+    docs = dict(line.split(" -- ") for line in lines if " -- " in line)
+    docs = {name.strip(): doc for name, doc in docs.items()}
+    assert docs["NoDoc"] == ""
+    assert docs["LateSummary"] == "Summary on the second line."
